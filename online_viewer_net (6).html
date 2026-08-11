@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 3 Assessment — Linear Equations</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14; --surface: #13161e; --surface2: #1a1e2a; --border: #252a38;
+    --blue: #3b82f6; --cyan: #22d3ee; --green: #10b981; --red: #ef4444; --amber: #f59e0b;
+    --text: #e2e8f0; --text-dim: #64748b; --mono: 'Space Mono', monospace; --sans: 'Outfit', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); padding: 20px; line-height: 1.6; min-height: 100vh; position: relative; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.1) 0%, transparent 100%); pointer-events: none; z-index: 0; }
+  .page-wrap { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero { text-align: center; padding: 40px 0; }
+  .hero-eyebrow { font-family: var(--mono); font-size: 11px; color: var(--cyan); text-transform: uppercase; letter-spacing: 2px; }
+  .dashboard { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px; }
+  .dash-card { background: var(--surface); border: 1px solid var(--border); padding: 15px; border-radius: 12px; text-align: center; }
+  .dash-val { font-family: var(--mono); font-size: 1.8rem; font-weight: 700; color: var(--blue); }
+  .section-header { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin: 30px 0 20px; display: flex; align-items: center; gap: 10px; }
+  .section-badge { background: var(--blue); padding: 2px 10px; border-radius: 20px; font-size: 11px; font-family: var(--mono); }
+  .question-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 15px; transition: 0.3s; }
+  .mc-grid { display: grid; gap: 8px; margin-top: 10px; }
+  .mc-option { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: 0.2s; }
+  .mc-option:hover { border-color: var(--blue); }
+  .mc-option.selected { border-color: var(--blue); background: rgba(59,130,246,0.1); }
+  .mc-option input { display: none; }
+  .mc-letter { width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-family: var(--mono); }
+  .text-input { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; color: white; width: 100%; max-width: 300px; margin-top: 10px; outline: none; }
+  .feedback-chip { display: none; margin-top: 15px; padding: 12px; border-radius: 8px; font-size: 13px; border: 1px solid transparent; }
+  .feedback-chip.show { display: block; }
+  .feedback-chip.correct { background: rgba(16,185,129,0.1); color: var(--green); border-color: var(--green); }
+  .feedback-chip.incorrect { background: rgba(239,68,68,0.1); color: var(--red); border-color: var(--red); }
+  .btn-submit { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: white; border: none; padding: 20px; border-radius: 12px; width: 100%; font-weight: 700; cursor: pointer; font-size: 1.1rem; margin-top: 20px; }
+  .results-panel { display: none; background: var(--surface); padding: 30px; border-radius: 20px; margin-top: 40px; text-align: center; border: 1px solid var(--blue); }
+  .results-panel.show { display: block; }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+  <div class="hero">
+    <p class="hero-eyebrow">8th Grade Math · Unit 3</p>
+    <h1>Linear Equations & Functions</h1>
+    <p style="color:var(--text-dim)">Standards: 8.EE.B.5, 8.EE.B.6, 8.EE.C.7</p>
+  </div>
+
+  <div class="dashboard">
+    <div class="dash-card"><div class="dash-val" id="dash-answered">0</div><div class="dash-label" style="font-size:10px">Answered</div></div>
+    <div class="dash-card"><div class="dash-val" id="dash-remaining">20</div><div class="dash-label" style="font-size:10px">Remaining</div></div>
+    <div class="dash-card"><div class="dash-val" id="dash-score">—</div><div class="dash-label" style="font-size:10px">Correct</div></div>
+    <div class="dash-card"><div class="dash-val" id="dash-pct">—</div><div class="dash-label" style="font-size:10px">Percent</div></div>
+  </div>
+
+  <form id="quizForm">
+    <div class="section">
+      <div class="section-header"><span class="section-badge">Part 1</span><h3>Proportionality & Rate of Change</h3></div>
+      
+      <div class="question-card" id="qcard-1">
+        <p>1. What is the slope (unit rate) of the equation <b>y = 8x</b>?</p>
+        <input class="text-input" id="q1" placeholder="Enter value" oninput="handleInput('q1')">
+        <div class="feedback-chip" id="fb-1"></div>
+      </div>
+
+      <div class="question-card" id="qcard-2">
+        <p>2. A plumber charges $150 for 3 hours of work. What is the hourly rate (slope)?</p>
+        <div class="mc-grid">
+          <label class="mc-option" onclick="selectMC(this,'q2','wrong')"><input type="radio" name="q2"> <span class="mc-letter">A</span> $30/hr</label>
+          <label class="mc-option" onclick="selectMC(this,'q2','wrong')"><input type="radio" name="q2"> <span class="mc-letter">B</span> $45/hr</label>
+          <label class="mc-option" onclick="selectMC(this,'q2','correct')"><input type="radio" name="q2"> <span class="mc-letter">C</span> $50/hr</label>
+          <label class="mc-option" onclick="selectMC(this,'q2','wrong')"><input type="radio" name="q2"> <span class="mc-letter">D</span> $150/hr</label>
+        </div>
+        <div class="feedback-chip" id="fb-2"></div>
+      </div>
+
+      <div class="question-card" id="qcard-3">
+        <p>3. If a line goes through the points (0, 0) and (4, 12), what is its slope?</p>
+        <input class="text-input" id="q3" oninput="handleInput('q3')">
+        <div class="feedback-chip" id="fb-3"></div>
+      </div>
+
+      <div class="question-card" id="qcard-4">
+        <p>4. On a graph, which description represents a <b>negative</b> slope?</p>
+        <div class="mc-grid">
+          <label class="mc-option" onclick="selectMC(this,'q4','wrong')"><input type="radio" name="q4"> <span class="mc-letter">A</span> The line goes up from left to right.</label>
+          <label class="mc-option" onclick="selectMC(this,'q4','correct')"><input type="radio" name="q4"> <span class="mc-letter">B</span> The line goes down from left to right.</label>
+          <label class="mc-option" onclick="selectMC(this,'q4','wrong')"><input type="radio" name="q4"> <span class="mc-letter">C</span> The line is perfectly horizontal.</label>
+          <label class="mc-option" onclick="selectMC(this,'q4','wrong')"><input type="radio" name="q4"> <span class="mc-letter">D</span> The line is perfectly vertical.</label>
+        </div>
+        <div class="feedback-chip" id="fb-4"></div>
+      </div>
+
+      <div class="question-card" id="qcard-5">
+        <p>5. In the equation y = mx + b, <b>m</b> stands for:</p>
+        <div class="mc-grid">
+          <label class="mc-option" onclick="selectMC(this,'q5','wrong')"><input type="radio" name="q5"> <span class="mc-letter">A</span> The y-intercept</label>
+          <label class="mc-option" onclick="selectMC(this,'q5','correct')"><input type="radio" name="q5"> <span class="mc-letter">B</span> The slope</label>
+          <label class="mc-option" onclick="selectMC(this,'q5','wrong')"><input type="radio" name="q5"> <span class="mc-letter">C</span> The x-coordinate</label>
+          <label class="mc-option" onclick="selectMC(this,'q5','wrong')"><input type="radio" name="q5"> <span class="mc-letter">D</span> The origin</label>
+        </div>
+        <div class="feedback-chip" id="fb-5"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span class="section-badge">Part 2</span><h3>Graphs & Intercepts</h3></div>
+      
+      <div class="question-card" id="qcard-6">
+        <p>6. What is the y-intercept of the line <b>y = 2x - 9</b>?</p>
+        <input class="text-input" id="q6" oninput="handleInput('q6')">
+        <div class="feedback-chip" id="fb-6"></div>
+      </div>
+
+      <div class="question-card" id="qcard-7">
+        <p>7. Where does the line <b>y = 0.5x + 4</b> cross the y-axis?</p>
+        <div class="mc-grid">
+          <label class="mc-option" onclick="selectMC(this,'q7','wrong')"><input type="radio" name="q7"> <span class="mc-letter">A</span> (0.5, 0)</label>
+          <label class="mc-option" onclick="selectMC(this,'q7','wrong')"><input type="radio" name="q7"> <span class="mc-letter">B</span> (0, 0.5)</label>
+          <label class="mc-option" onclick="selectMC(this,'q7','correct')"><input type="radio" name="q7"> <span class="mc-letter">C</span> (0, 4)</label>
+          <label class="mc-option" onclick="selectMC(this,'q7','wrong')"><input type="radio" name="q7"> <span class="mc-letter">D</span> (4, 0)</label>
+        </div>
+        <div class="feedback-chip" id="fb-7"></div>
+      </div>
+
+      <div class="question-card" id="qcard-8">
+        <p>8. Which equation represents a line that passes through the origin?</p>
+        <div class="mc-grid">
+          <label class="mc-option" onclick="selectMC(this,'q8','wrong')"><input type="radio" name="q8"> <span class="mc-letter">A</span> y = x + 1</label>
+          <label class="mc-option" onclick="selectMC(this,'q8','correct')"><input type="radio" name="q8"> <span class="mc-letter">B</span> y = 3x</label>
+          <label class="mc-option" onclick="selectMC(this,'q8','wrong')"><input type="radio" name="q8"> <span class="mc-letter">C</span> y = 2x - 2</label>
+          <label class="mc-option" onclick="selectMC(this,'q8','wrong')"><input type="radio" name="q8"> <span class="mc-letter">D</span> x = 5</label>
+        </div>
+        <div class="feedback-chip" id="fb-8"></div>
+      </div>
+
+      <div class="question-card" id="qcard-9">
+        <p>9. A line has a slope of 1 and a y-intercept of -2. Its equation is:</p>
+        <input class="text-input" id="q9" placeholder="y = x - 2" oninput="handleInput('q9')">
+        <div class="feedback-chip" id="fb-9"></div>
+      </div>
+
+      <div class="question-card" id="qcard-10">
+        <p>10. Horizontal lines have an <b>undefined</b> slope. (True/False)</p>
+        <input class="text-input" id="q10" oninput="handleInput('q10')">
+        <div class="feedback-chip" id="fb-10"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header"><span class="section-badge">Part 3</span><h3>Solving Equations</h3></div>
+
+      <div class="question-card" id="qcard-11">
+        <p>11. Solve for x: <b>5x + 10 = 30</b></p>
+        <input class="text-input" id="q11" oninput="handleInput('q11')">
+        <div class="feedback-chip" id="fb-11"></div>
+      </div>
+
+      <div class="question-card" id="qcard-12">
+        <p>12. Solve for x: <b>4(x - 2) = 12</b></p>
+        <input class="text-input" id="q12" oninput="handleInput('q12')">
+        <div class="feedback-chip" id="fb-12"></div>
+      </div>
+
+      <div class="question-card" id="qcard-13">
+        <p>13. How many solutions does <b>2x + 5 = 2x + 5</b> have?</p>
+        <div class="mc-grid">
+          <label class="mc-option" onclick="selectMC(this,'q13','wrong')"><input type="radio" name="q13"> <span class="mc-letter">A</span> One Solution</label>
+          <label class="mc-option" onclick="selectMC(this,'q13','wrong')"><input type="radio" name="q13"> <span class="mc-letter">B</span> No Solution</label>
+          <label class="mc-option" onclick="selectMC(this,'q13','correct')"><input type="radio" name="q13"> <span class="mc-letter">C</span> Infinite Solutions</label>
+          <label class="mc-option" onclick="selectMC(this,'q13','wrong')"><input type="radio" name="q13"> <span class="mc-letter">D</span> x = 0</label>
+        </div>
+        <div class="feedback-chip" id="fb-13"></div>
+      </div>
+
+      <div class="question-card" id="qcard-14">
+        <p>14. How many solutions does <b>4x + 1 = 4x - 9</b> have?</p>
+        <div class="mc-grid">
+          <label class="mc-option" onclick="selectMC(this,'q14','wrong')"><input type="radio" name="q14"> <span class="mc-letter">A</span> One Solution</label>
+          <label class="mc-option" onclick="selectMC(this,'q14','correct')"><input type="radio" name="q14"> <span class="mc-letter">B</span> No Solution</label>
+          <label class="mc-option" onclick="selectMC(this,'q14','wrong')"><input type="radio" name="q14"> <span class="mc-letter">C</span> Infinite Solutions</label>
+          <label class="mc-option" onclick="selectMC(this,'q14','wrong')"><input type="radio" name="q14"> <span class="mc-letter">D</span> x = 4</label>
+        </div>
+        <div class="feedback-chip" id="fb-14"></div>
+      </div>
+
+      <div class="question-card" id="qcard-15">
+        <p>15. Solve for x: <b>x + x + 2 = 10</b></p>
+        <input class="text-input" id="q15" oninput="handleInput('q15')">
+        <div class="feedback-chip" id="fb-15"></div>
+      </div>
+
+      <div class="question-card" id="qcard-16">
+        <p>16. When solving 2x + 3 = 11, the first step is usually to ______ 3 from both sides.</p>
+        <div class="mc-grid">
+          <label class="mc-option" onclick="selectMC(this,'q16','wrong')"><input type="radio" name="q16"> <span class="mc-letter">A</span> Multiply</label>
+          <label class="mc-option" onclick="selectMC(this,'q16','wrong')"><input type="radio" name="q16"> <span class="mc-letter">B</span> Add</label>
+          <label class="mc-option" onclick="selectMC(this,'q16','correct')"><input type="radio" name="q16"> <span class="mc-letter">C</span> Subtract</label>
+          <label class="mc-option" onclick="selectMC(this,'q16','wrong')"><input type="radio" name="q16"> <span class="mc-letter">D</span> Divide</label>
+        </div>
+        <div class="feedback-chip" id="fb-16"></div>
+      </div>
+
+      <div class="question-card" id="qcard-17">
+        <p>17. Simplify: <b>2(x + 3) + 1</b></p>
+        <input class="text-input" id="q17" placeholder="2x + 7" oninput="handleInput('q17')">
+        <div class="feedback-chip" id="fb-17"></div>
+      </div>
+
+      <div class="question-card" id="qcard-18">
+        <p>18. A system of two parallel lines has how many solutions?</p>
+        <div class="mc-grid">
+          <label class="mc-option" onclick="selectMC(this,'q18','wrong')"><input type="radio" name="q18"> <span class="mc-letter">A</span> One</label>
+          <label class="mc-option" onclick="selectMC(this,'q18','correct')"><input type="radio" name="q18"> <span class="mc-letter">B</span> None</label>
+          <label class="mc-option" onclick="selectMC(this,'q18','wrong')"><input type="radio" name="q18"> <span class="mc-letter">C</span> Two</label>
+          <label class="mc-option" onclick="selectMC(this,'q18','wrong')"><input type="radio" name="q18"> <span class="mc-letter">D</span> Infinite</label>
+        </div>
+        <div class="feedback-chip" id="fb-18"></div>
+      </div>
+
+      <div class="question-card" id="qcard-19">
+        <p>19. The solution to a system of equations is the point where the lines ______.</p>
+        <input class="text-input" id="q19" placeholder="intersect" oninput="handleInput('q19')">
+        <div class="feedback-chip" id="fb-19"></div>
+      </div>
+
+      <div class="question-card" id="qcard-20">
+        <p>20. If <b>x = 5</b> and <b>y = x + 2</b>, then <b>y</b> equals:</p>
+        <input class="text-input" id="q20" oninput="handleInput('q20')">
+        <div class="feedback-chip" id="fb-20"></div>
+      </div>
+    </div>
+  </form>
+
+  <button class="btn-submit" onclick="grade()">Submit Unit 3 Assessment</button>
+
+  <div class="results-panel" id="resultsPanel">
+    <h2 id="finalScore">Score: 0/20</h2>
+    <p id="resultsMsg"></p>
+    <button onclick="location.reload()" style="margin-top:20px; background:none; border:1px solid var(--border); color:white; padding:10px; cursor:pointer;">Restart Assessment</button>
+  </div>
+</div>
+
+<script>
+const TOTAL = 20;
+const answered = {};
+const ANSWERS = {
+  q1: { a:['8'], e:'The slope is the coefficient of x.' },
+  q3: { a:['3'], e:'Slope = (12-0)/(4-0) = 3.' },
+  q6: { a:['-9'], e:'The y-intercept is the constant b.' },
+  q9: { a:['y=x-2'], e:'y = 1x + (-2) becomes y = x - 2.' },
+  q10: { a:['false'], e:'Horizontal lines have a slope of 0. Vertical lines are undefined.' },
+  q11: { a:['4'], e:'5x = 20 -> x = 4.' },
+  q12: { a:['5'], e:'x-2 = 3 -> x = 5.' },
+  q15: { a:['4'], e:'2x = 8 -> x = 4.' },
+  q17: { a:['2x+7'], e:'2x + 6 + 1 = 2x + 7.' },
+  q19: { a:['intersect', 'cross'], e:'Intersection is the shared solution.' },
+  q20: { a:['7'], e:'5 + 2 = 7.' }
+};
+
+const MC_E = {
+  q2:'150 / 3 = 50 dollars per hour.', q4:'Downwards direction is a negative change.',
+  q5:'m = Slope, b = y-intercept.', q7:'y-intercept is (0, b).',
+  q8:'Lines passing through (0,0) have no b-value (b=0).',
+  q13:'When the equations are identical, every point matches.',
+  q14:'Same slope but different b means they are parallel and never touch.',
+  q16:'Opposite of +3 is -3.', q18:'Parallel lines have no intersection point.'
+};
+
+function selectMC(el, qId, v) {
+  el.closest('.mc-grid').querySelectorAll('.mc-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answered[qId] = { v, type:'mc' };
+  updateDash();
+}
+
+function handleInput(qId) {
+  const v = document.getElementById(qId).value.trim().toLowerCase();
+  if(v) answered[qId] = { v, type:'text' }; else delete answered[qId];
+  updateDash();
+}
+
+function updateDash() {
+  const count = Object.keys(answered).length;
+  document.getElementById('dash-answered').textContent = count;
+  document.getElementById('dash-remaining').textContent = TOTAL - count;
+}
+
+function grade() {
+  let score = 0;
+  for(let i=1; i<=TOTAL; i++) {
+    const qId = 'q'+i;
+    const ans = answered[qId];
+    let isCorrect = false;
+    if(ans) {
+      if(ans.type === 'mc') isCorrect = (ans.v === 'correct');
+      else isCorrect = ANSWERS[qId].a.some(a => ans.v.replace(/\s/g,'') === a);
+    }
+    if(isCorrect) score++;
+    const fb = document.getElementById('fb-'+i);
+    fb.classList.add('show', isCorrect ? 'correct' : 'incorrect');
+    fb.innerHTML = `<strong>${isCorrect ? '✓ Correct' : '✗ Incorrect'}</strong> — ${MC_E[qId] || ANSWERS[qId]?.e || ''}`;
+  }
+  document.getElementById('resultsPanel').classList.add('show');
+  document.getElementById('finalScore').textContent = `Final Score: ${score} / 20`;
+  document.getElementById('dash-score').textContent = score;
+  document.getElementById('dash-pct').textContent = (score/TOTAL*100)+'%';
+  window.scrollTo(0, document.body.scrollHeight);
+}
+</script>
+</body>
+</html>
